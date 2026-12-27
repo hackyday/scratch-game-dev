@@ -1,4 +1,7 @@
 {
+  "name": "scratch-game-dev-scripts",
+  "private": true,
+  "description": "Optional: only needed to produce standalone HTML via TurboWarp packager",
   "dependencies": {
     "@turbowarp/packager": "3.14.0"
   }

@@ -1,0 +1,24 @@
+# Dependencies (install only when packaging HTML is needed)
+scripts/node_modules/
+scripts/package-lock.json
+
+# Python
+**/__pycache__/
+*.py[cod]
+*.pyo
+.Python
+
+# Generated / binary
+*.sb3
+!examples/**/*.sb3
+examples/**/*.sb3
+*.html
+rebuild_assets/
+*_assets/
+
+# Editor / OS
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
