@@ -1,23 +1,21 @@
 # Changelog
 
+## 2026-12-28 — API docs, esempi minimi, smoke test, fix validator
+
+- `references/api.md` — superficie pubblica di `sb3_builder` + `assets` (fonte di verità per gli agenti)
+- Esempi nuovi: `hello`, `mini_platformer`, `pen_sandbox`
+- `scripts/smoke_test.py` — build + validate di tutti gli esempi
+- `validate_sb3.py` — aggiunti opcode mancanti (`looks_show`, `looks_setsizeto`, `looks_seteffectto`, `looks_say`…)
+- SKILL.md / README aggiornati
+
 ## 2026-12-27 — Token-efficient + fast install
 
-- **SKILL.md** riscritto e snellito (~12 KB → ~5 KB). Description corta, progressive disclosure, path dinamici (`SCRATCH_SKILL` / relative).
-- **.gitignore** aggiunto: `node_modules`, `__pycache__`, `.sb3` generati, lockfile.
-- Path hardcodati `/home/catto/...` e `~/.agents/...` rimossi.
-- Install packager: `npm install --omit=dev --no-fund --no-audit` solo quando serve l'HTML.
-- Esempio `examples/coin_dash` già usava path relativi (invariato).
-
-> Nota: se `scripts/node_modules` è ancora presente nel tree, rimuovilo con:
-> `git rm -r --cached scripts/node_modules scripts/package-lock.json && git commit -m "chore: drop committed node_modules"`
+- SKILL.md snellito (~12 KB → ~5 KB), path dinamici, progressive disclosure
+- `.gitignore`: niente `node_modules` / `__pycache__` / `.sb3` generati
+- Rimossi `node_modules` e lockfile dal tree
 
 ## 2026-11-19
 
-### validate_sb3.py
-- **KNOWN_OPCODES**: tabella di ~170 opcode core/menu/procedures. Typo → ERROR + suggerimento.
-
-### examples/coin_dash
-- Fix opcode `looks_setsize` → `looks_setsizeto`. Path di import relativo.
-
-### sb3_inspect.py
-- Nuovi comandi: `diff`, `import`, `explain`, supporto `.sprite3`, template scratchblocks extra, HINT di genere in `info`.
+- validate: KNOWN_OPCODES ~170
+- coin_dash fix opcode
+- sb3_inspect: diff, import, explain, .sprite3

@@ -89,7 +89,13 @@ Opzioni: `--vanilla`, `--fps 60`, `--clones 300`, `--stage 960x720`.
 
 6. **Consegna**: `game.sb3` + (se fatto) `game.html` + comandi/meccaniche.
 
-Esempio completo funzionante: `examples/coin_dash/build_game.py` (leggi quello come stile di riferimento).
+Esempi (parti dal più piccolo):
+- `examples/hello/build_game.py` — minimo assoluto
+- `examples/pen_sandbox/build_game.py` — pen + mouse
+- `examples/mini_platformer/build_game.py` — gravità + jump
+- `examples/coin_dash/build_game.py` — arcade completo (stile di riferimento)
+
+Smoke test: `python3 scripts/smoke_test.py`
 
 ## Reverse engineering .sb3 (non leggere mai project.json a mano)
 
@@ -113,6 +119,7 @@ Ordine economico: `info` → `tree` → `flow` → `show` solo sugli script nece
 
 | Bisogno | File |
 |---------|------|
+| API pubblica builder/assets | `references/api.md` |
 | Firme blocchi core | `references/opcode-catalog.md` |
 | Pattern di gioco (platformer, cloni, menu…) | `references/game-recipes.md` |
 | Estensioni TW/PM | `references/extensions.md` |
