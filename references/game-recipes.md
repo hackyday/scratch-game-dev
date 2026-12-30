@@ -1,12 +1,12 @@
-# Ricette di gioco — pattern già strutturati per il builder
+# Game recipes — structured patterns for the builder
 
-Tutte le ricette sono pseudocodice con la DSL di `sb3_builder.py`. Copiale,
-adattale, incollale nel tuo `build_game.py`. Coordinate stage: x ∈ [-240, 240],
+All recipes are pseudocode using the `sb3_builder.py` DSL. Copy them,
+adapt them, paste them into your `build_game.py`. Stage coordinates: x ∈ [-240, 240],
 y ∈ [-180, 180].
 
-## 1. Platformer (fisica base)
+## 1. Platformer (basic physics)
 
-Variabili globali: `yvel` (velocità verticale). Sprite Player con
+Global variables: `yvel` (vertical velocity). Player sprite with
 `rotationStyle="don't rotate"`.
 
 ```python
@@ -19,22 +19,22 @@ player.costume(A.character("#44cc44"), name="player", rotation_center=(32, 32))
 player.sound(A.sfx_jump(), name="jump")
 yvel = p.variable("yvel", 0)
 
-GROUND = "#8855ff"  # colore delle piattaforme
+GROUND = "#8855ff"  # platform color
 
-def play(name):  # helper: suona un suono per nome
+def play(name):  # helper: play a sound by name
     return S.blk("sound_play", SOUND_MENU=S.menu("sound_sounds_menu",
                                                  {"SOUND_MENU": name}))
 
-# loop fisica: gravità + salto + movimento
+# physics loop: gravity + jump + movement
 player.script(
     S.when_flag(),
     S.blk("motion_gotoxy", X=S.v(-180), Y=S.v(100)),
     S.blk("data_setvariableto", fields={"VARIABLE": ["yvel", yvel]}, VALUE=S.v(0)),
     S.blk("control_forever", SUBSTACK=S.seq(
-        # gravità
+        # gravity
         S.blk("data_changevariableby", fields={"VARIABLE": ["yvel", yvel]}, VALUE=S.v(-1)),
         S.blk("motion_changeyby", DY=p.var("yvel")),
-        # salto: solo se a terra (tocca il colore del suolo)
+        # jump: only if on ground (touching ground color)
         S.blk("control_if", CONDITION=S.touching_color(GROUND), SUBSTACK=S.seq(
             S.blk("data_setvariableto", fields={"VARIABLE": ["yvel", yvel]}, VALUE=S.v(0)),
             S.blk("control_if", CONDITION=S.key_pressed("space"), SUBSTACK=S.seq(
@@ -42,7 +42,7 @@ player.script(
                 play("jump"),
             )),
         )),
-        # movimento orizzontale
+        # horizontal movement
         S.blk("control_if", CONDITION=S.key_pressed("right arrow"), SUBSTACK=S.seq(
             S.blk("motion_changexby", DX=S.v(4)),
         )),
@@ -53,12 +53,12 @@ player.script(
 )
 ```
 
-Piattaforme: sprite quadrati statici; il terreno si gestisce o con
-`S.touching_color("#hex")` sul colore delle piattaforme, o con la posizione
-(`motion_yposition < soglia`). Nelle piattaforme multiple usa cloni.
+Platforms: static square sprites; ground is handled either with
+`S.touching_color("#hex")` on the platform color, or with position
+(`motion_yposition < threshold`). For multiple platforms use clones.
 
-Terreno solido in 3 blocchi (dopo il movimento): se tocchi il colore del suolo,
-risali finché non lo tocchi più:
+Solid ground in 3 blocks (after movement): if touching ground color,
+climb until you no longer touch it:
 
 ```python
 S.blk("control_repeat_until", CONDITION=S.blk("operator_not", OPERAND=S.touching_color("#8855ff")), SUBSTACK=S.seq(
@@ -66,10 +66,10 @@ S.blk("control_repeat_until", CONDITION=S.blk("operator_not", OPERAND=S.touching
 ))
 ```
 
-## 2. Spari con cloni (shooter)
+## 2. Shooting with clones (shooter)
 
-Sprite `Bullet`, costume piccolo (`A.bullet()`), nascosto (`sprite.visible=False`,
-`sprite.hide()` iniziale).
+`Bullet` sprite, small costume (`A.bullet()`), hidden (`sprite.visible=False`,
+initial `sprite.hide()`).
 
 ```python
 bullet = p.sprite("Bullet", visible=False)
@@ -79,7 +79,7 @@ player.script(S.when_key("space"), S.blk("control_create_clone_of",
               CLONE_OPTION=S.menu("control_create_clone_of_menu",
                                   {"CLONE_OPTION": "Bullet"})))
 
-bullet.script(S.blk("control_start_as_clone"),      # cap: nessun flag clicco
+bullet.script(S.blk("control_start_as_clone"),      # hat: no flag click
               S.blk("motion_goto", GO_TO=S.menu("motion_goto_menu", {"TO": "Player"})),
               S.blk("motion_pointtowards", TOWARDS=S.menu("motion_pointtowards_menu", {"TOWARDS": "_mouse_"})),
               S.blk("looks_show"),
@@ -90,65 +90,86 @@ bullet.script(S.blk("control_start_as_clone"),      # cap: nessun flag clicco
               )))
 ```
 
-Attenzione: `control_start_as_clone` è un hat; NON mettere blocchi sopra.
-Ritmo di fuoco: invece di `when_key`, usa un loop che spara ogni 0.2s
+Note: `control_start_as_clone` is a hat; do NOT put blocks above it.
+Fire rate: instead of `when_key`, use a loop that shoots every 0.2s
 (`control_wait DURATION S.v(0.2)` + create clone).
 
-## 3. Nemici che inseguono / spawn casuale
+## 3. Enemies that chase / random spawn
 
 ```python
 enemy.script(S.blk("control_start_as_clone"),
-    S.blk("motion_gotoxy", X=S.random(-200, 200), Y=S.v(180)),
+    S.blk("motion_gotoxy", X=S.random(-200, 200), Y=S.random(50, 150)),
     S.blk("looks_show"),
     S.blk("control_forever", SUBSTACK=S.seq(
         S.blk("motion_pointtowards", TOWARDS=S.menu("motion_pointtowards_menu", {"TOWARDS": "Player"})),
         S.blk("motion_movesteps", STEPS=S.v(2)),
         S.blk("control_if", CONDITION=S.touching("Player"), SUBSTACK=S.seq(
-            S.blk("data_changevariableby", fields={"VARIABLE": ["lives", lives]}, VALUE=S.v(-1)),
+            p.broadcast_send("hit"),
             S.blk("control_delete_this_clone"),
         )),
-    )),
-)
+    )))
 ```
 
-Spawn: hat `when_flag` → `control_forever [ wait 2s; create clone of Enemy ]`.
-
-## 4. Menu / scene (stato globale con backdrop)
-
-Uno script sullo Stage gestisce le scene; i giochi controllano `p.var("scene")`.
+Spawn from stage every N seconds:
 
 ```python
-p.variable("scene", "menu")
+stage.script(S.when_flag(), S.blk("control_forever", SUBSTACK=S.seq(
+    S.blk("control_wait", DURATION=S.v(2)),
+    S.blk("control_create_clone_of", CLONE_OPTION=S.menu("control_create_clone_of_menu",
+                                                        {"CLONE_OPTION": "Enemy"})),
+)))
+```
+
+## 4. Collectibles (coins)
+
+```python
+coin = p.sprite("Coin", visible=False)
+coin.costume(A.coin(), name="coin", rotation_center=(32, 32))
+coin.sound(A.sfx_coin(), name="coin")
+
+score = p.variable("score", 0)
+p.monitor("score")
+
+# spawn coins at start
 stage.script(S.when_flag(),
-    S.blk("data_setvariableto", fields={"VARIABLE": ["scene", scene]}, VALUE=S.s("menu")),
-    S.blk("looks_switchbackdropto", BACKDROP=S.menu("looks_backdrops", {"BACKDROP": "Menu"})),
+    S.blk("data_setvariableto", fields={"VARIABLE": ["score", score]}, VALUE=S.v(0)),
+    *[S.blk("control_create_clone_of", CLONE_OPTION=S.menu("control_create_clone_of_menu",
+                                                          {"CLONE_OPTION": "Coin"})) for _ in range(8)]
 )
-# bottone gioca: sprite Button
-btn.script(S.blk("event_whenthisspriteclicked"),
-    S.blk("data_setvariableto", fields={"VARIABLE": ["scene", scene]}, VALUE=S.s("game")),
-    S.blk("looks_switchbackdropto", BACKDROP=S.menu("looks_backdrops", {"BACKDROP": "Level1"})),
-    p.broadcast_send("start game"))
-# i gameplay partono con: pl.script(p.broadcast_receive("start game"), ...)
+
+coin.script(S.blk("control_start_as_clone"),
+    S.blk("motion_gotoxy", X=S.random(-200, 200), Y=S.random(-100, 100)),
+    S.blk("looks_show"),
+    S.blk("control_forever", SUBSTACK=S.seq(
+        S.blk("control_if", CONDITION=S.touching("Player"), SUBSTACK=S.seq(
+            S.blk("data_changevariableby", fields={"VARIABLE": ["score", score]}, VALUE=S.v(1)),
+            S.blk("sound_play", SOUND_MENU=S.menu("sound_sounds_menu", {"SOUND_MENU": "coin"})),
+            S.blk("control_delete_this_clone"),
+        )),
+    )))
 ```
 
-## 5. Punti, vita, game over
+## 5. Menu / game over / win
+
+Use broadcasts + backdrop changes:
 
 ```python
-score = p.variable("score", 0); lives = p.variable("lives", 3)
-p.monitor("score", x=5, y=5); p.monitor("lives", x=5, y=40)
-
-# game over broadcast dal momento in cui lives = 0 (dove perdi la vita):
-S.blk("control_if", CONDITION=S.lt(p.var("lives"), S.v(1)), SUBSTACK=S.seq(
+stage.script(p.broadcast_receive("game over"),
+    S.blk("looks_switchbackdropto", BACKDROP=S.menu("looks_backdrops", {"BACKDROP": "gameover"})),
     S.blk("sound_play", SOUND_MENU=S.menu("sound_sounds_menu", {"SOUND_MENU": "gameover"})),
-    S.blk("looks_switchbackdropto", BACKDROP=S.menu("looks_backdrops", {"BACKDROP": "GameOver"})),
-    S.stop("all"),
-))
+    S.blk("control_stop", fields={"STOP_OPTION": "all"}),
+)
+
+stage.script(p.broadcast_receive("win"),
+    S.blk("looks_switchbackdropto", BACKDROP=S.menu("looks_backdrops", {"BACKDROP": "win"})),
+    S.blk("sound_play", SOUND_MENU=S.menu("sound_sounds_menu", {"SOUND_MENU": "win"})),
+    S.blk("control_stop", fields={"STOP_OPTION": "all"}),
+)
 ```
 
-Vittoria: `S.equals(p.var("score"), S.v(20))` → broadcast "win" → cambio
-backdrop + `A.sfx_win()`.
+Or a dedicated Menu sprite with `when this sprite clicked` that sends `"start"`.
 
-## 6. Effetto ghost per morte/danno (lampeggio)
+## 6. Visual effects (ghost, flash)
 
 ```python
 S.blk("looks_seteffectto", fields={"EFFECT": ["GHOST", None]}, VALUE=S.v(50)),
@@ -156,13 +177,13 @@ S.blk("control_wait", DURATION=S.v(0.3)),
 S.blk("looks_seteffectto", fields={"EFFECT": ["GHOST", None]}, VALUE=S.v(0)),
 ```
 
-Alla fine del gioco sempre `looks_cleargraphiceffects`.
+At the end of the game always `looks_cleargraphiceffects`.
 
-## 7. Scrolling (camera segue il player)
+## 7. Scrolling (camera follows player)
 
-Variabile globale `scrollx`. Ogni sprite di scena:
-`motion_setx X = (mia_x) - scrollx`. Player fermo al centro? No: player si muove
-e `scrollx` cresce:
+Global variable `scrollx`. Every scene sprite:
+`motion_setx X = (my_x) - scrollx`. Player stays centered? No: player moves
+and `scrollx` grows:
 
 ```python
 player.script(S.when_flag(), S.blk("control_forever", SUBSTACK=S.seq(
@@ -170,28 +191,28 @@ player.script(S.when_flag(), S.blk("control_forever", SUBSTACK=S.seq(
         S.blk("data_changevariableby", fields={"VARIABLE": ["scrollx", scrollx]}, VALUE=S.v(4)),
     )),
 )))
-# oggetti di sfondo:
+# background objects:
 S.blk("motion_setx", X=S.blk("operator_add",
        OPERAND1=object_world_x, OPERAND2=S.blk("operator_subtract",
        OPERAND1=S.v(0), OPERAND2=p.var("scrollx"))))
 ```
 
-## 8. Salvataggio (TurboWarp) — estensione local-storage
+## 8. Saving (TurboWarp) — local-storage extension
 
 ```python
 p.use_extension("local-storage")
-# salva: ls_setValue VALUE=(stringa con operatore join dei valori) KEY=S.s("save1")
+# save: ls_setValue VALUE=(string with join operator of values) KEY=S.s("save1")
 S.blk("ls_setValue", KEY=S.s("save1"), VALUE=S.blk("operator_join",
     STRING1=p.var("score"), STRING2=S.s("|")))
-# carica:
-S.blk("ls_getValue", KEY=S.s("save1"))   # reporter, input KEY
+# load:
+S.blk("ls_getValue", KEY=S.s("save1"))   # reporter, KEY input
 ```
 
-Vanilla: lista `data_addtolist` + codifica manuale — evitalo, preferisci TurboWarp.
+Vanilla: list `data_addtolist` + manual encoding — avoid it, prefer TurboWarp.
 
-## 9. Cooldown / timer di gioco
+## 9. Cooldown / game timer
 
-Timer built-in: `sensing_timer` + `sensing_resettimer`. Countdown:
+Built-in timer: `sensing_timer` + `sensing_resettimer`. Countdown:
 
 ```python
 p.variable("timeleft", 60)
@@ -206,12 +227,12 @@ stage.script(S.when_flag(), S.blk("sensing_resettimer"),
     )))
 ```
 
-## 10. Checklist qualità finale (prima di consegnare)
+## 10. Final quality checklist (before delivery)
 
-- [ ] Ogni sprite ha costume + (dove serve) suono, `rotationStyle` adeguato
-- [ ] All'avvio: reset variabili, posizioni, effetti, visibilità (script "reset" sul flag)
-- [ ] I cloni vengono eliminati (edge/enemy/bullet) — nessun clone infinito
-- [ ] Vittoria E sconfitta implementate (backdrop + suono + stop)
-- [ ] Punteggio monitorato (`p.monitor`)
-- [ ] Il gioco è giocabile con 3 tasti max (flag + frecce + space)
-- [ ] validate_sb3.py: 0 error; package_html.js: parte senza eccezioni
+- [ ] Every sprite has costume + (where needed) sound, appropriate `rotationStyle`
+- [ ] On start: reset variables, positions, effects, visibility (reset script on flag)
+- [ ] Clones are deleted (edge/enemy/bullet) — no infinite clones
+- [ ] Both win AND lose implemented (backdrop + sound + stop)
+- [ ] Score monitored (`p.monitor`)
+- [ ] Game is playable with max 3 keys (flag + arrows + space)
+- [ ] validate_sb3.py: 0 errors; package_html.js: starts without exceptions
