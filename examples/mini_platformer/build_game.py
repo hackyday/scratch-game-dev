@@ -1,52 +1,55 @@
+# -*- coding: utf-8 -*-
 """Minimal platformer: arrows + gravity + platform. Vanilla."""
 import os, sys
-SKILL = os.path.join(os.path.dirname(__file__), "..", "..")
-sys.path.insert(0, os.path.join(SKILL, "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "scripts"))
 import sb3_builder as S
 import assets as A
 
 p = S.Project()
 stage = p.stage
-stage.costume(A.backdrop("#1b2f4b", "#335f9e", style="gradient"), name="bg",
+stage.costume(A.backdrop("#0f2d5c", "#1a4a8a", style="grid"), name="bg",
               rotation_center=(240, 180))
 
-player = p.sprite("Player", rotationStyle="don't rotate")
-player.costume(A.character("#44cc44"), name="player", rotation_center=(32, 32))
+vy = p.variable("vy", 0)
+on_ground = p.variable("on_ground", 0)
+p.monitor("vy", x=5, y=5)
+
+player = p.sprite("Player", x=0, y=0, rotationStyle="left-right")
+player.costume(A.character("#44aaee"), name="p", rotation_center=(32, 32))
 player.sound(A.sfx_jump(), name="jump")
-yvel = p.variable("yvel", 0)
 
-GROUND = "#8855ff"
-
-def play(name):
-    return S.blk("sound_play", SOUND_MENU=S.menu("sound_sounds_menu",
-                                                 {"SOUND_MENU": name}))
+ground = p.sprite("Ground", x=0, y=-140, rotationStyle="don't rotate")
+ground.costume(A.platform("#66aa44"), name="g", rotation_center=(32, 32))
+ground.script(S.when_flag(), S.blk("looks_setsizeto", SIZE=S.v(400)))
 
 player.script(
     S.when_flag(),
-    S.blk("motion_gotoxy", X=S.v(-180), Y=S.v(100)),
-    S.blk("data_setvariableto", fields={"VARIABLE": ["yvel", yvel]}, VALUE=S.v(0)),
+    S.blk("data_setvariableto", fields={"VARIABLE": ["vy", vy]}, VALUE=S.v(0)),
+    S.blk("motion_gotoxy", X=S.v(-100), Y=S.v(40)),
     S.blk("control_forever", SUBSTACK=S.seq(
-        S.blk("data_changevariableby", fields={"VARIABLE": ["yvel", yvel]}, VALUE=S.v(-1)),
-        S.blk("motion_changeyby", DY=p.var("yvel")),
-        S.blk("control_if", CONDITION=S.touching_color(GROUND), SUBSTACK=S.seq(
-            S.blk("data_setvariableto", fields={"VARIABLE": ["yvel", yvel]}, VALUE=S.v(0)),
-            S.blk("control_if", CONDITION=S.key_pressed("space"), SUBSTACK=S.seq(
-                S.blk("data_setvariableto", fields={"VARIABLE": ["yvel", yvel]}, VALUE=S.v(14)),
-                play("jump"),
-            )),
+        S.blk("control_if", CONDITION=S.key_pressed("left arrow"), SUBSTACK=S.seq(
+            S.blk("motion_changexby", DX=S.v(-5)),
+            S.blk("motion_pointindirection", DIRECTION=S.v(-90)),
         )),
         S.blk("control_if", CONDITION=S.key_pressed("right arrow"), SUBSTACK=S.seq(
-            S.blk("motion_changexby", DX=S.v(4)),
+            S.blk("motion_changexby", DX=S.v(5)),
+            S.blk("motion_pointindirection", DIRECTION=S.v(90)),
         )),
-        S.blk("control_if", CONDITION=S.key_pressed("left arrow"), SUBSTACK=S.seq(
-            S.blk("motion_changexby", DX=S.v(-4)),
+        S.blk("data_changevariableby", fields={"VARIABLE": ["vy", vy]}, VALUE=S.v(-0.8)),
+        S.blk("motion_changeyby", DY=p.var("vy")),
+        S.blk("control_if", CONDITION=S.lt(S.blk("motion_yposition"), S.v(-100)), SUBSTACK=S.seq(
+            S.blk("motion_sety", Y=S.v(-100)),
+            S.blk("data_setvariableto", fields={"VARIABLE": ["vy", vy]}, VALUE=S.v(0)),
+            S.blk("data_setvariableto", fields={"VARIABLE": ["on_ground", on_ground]}, VALUE=S.v(1)),
+        )),
+        S.blk("control_if", CONDITION=S.blk("operator_and",
+            OPERAND1=S.key_pressed("up arrow"),
+            OPERAND2=S.equals(p.var("on_ground"), S.v(1))), SUBSTACK=S.seq(
+            S.blk("data_setvariableto", fields={"VARIABLE": ["vy", vy]}, VALUE=S.v(12)),
+            S.blk("data_setvariableto", fields={"VARIABLE": ["on_ground", on_ground]}, VALUE=S.v(0)),
+            S.play_sound("jump"),
         )),
     )),
 )
-
-# platform
-plat = p.sprite("Platform", x=0, y=-80)
-plat.costume(A.platform("#8855ff"), name="plat", rotation_center=(64, 16))
-
-p.build("mini_platformer.sb3")
-print("built mini_platformer.sb3")
+p.build(os.path.join(os.path.dirname(__file__), "mini_platformer.sb3"))
+print("ok: mini_platformer.sb3")

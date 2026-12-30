@@ -2,18 +2,18 @@
 /**
  * package_html.js — Convert .sb3 → standalone HTML via @turbowarp/packager.
  *
- * Setup (una volta sola, nella directory di questo script):
+ * Setup (one time only, in this script's directory):
  *   npm install --save-exact @turbowarp/packager
  *
- * Uso:
- *   node package_html.js game.sb3 game.html                 [modalità turbo]
- *   node package_html.js game.sb3 game.html --vanilla       [modalità vanilla Scratch]
+ * Usage:
+ *   node package_html.js game.sb3 game.html                 [turbo mode]
+ *   node package_html.js game.sb3 game.html --vanilla       [vanilla Scratch mode]
  *   node package_html.js game.sb3 game.html --fps 60 --clones 300 --stage 960x720
  *
- * Doppio beneficio:
+ * Double beneficio:
  *  - produce un HTML giocabile autonomamente (nessun editor necessario)
- *  - SE lo sb3 è malformato, loadProject() fallisce → è anche un test di validità
- *    (usa scratch-vm vero per caricare il progetto).
+ *  - IF the sb3 is malformed, loadProject() fails → it is also a validity test
+ *    (uses real scratch-vm to load the project).
  */
 
 const fs = require('fs');
@@ -32,7 +32,7 @@ function findPackager() {
     console.error(
         'Manca @turbowarp/packager. Installalo con:\n' +
         `  cd ${__dirname} && npm install --save-exact @turbowarp/packager\n` +
-        'oppure cd nella tua directory di lavoro e ripeti l\'installazione lì.'
+        'or cd into your working directory and repeat the installation there.'
     );
     process.exit(2);
 }
@@ -62,7 +62,7 @@ async function main() {
     }
     const Packager = findPackager();
 
-    // ---- carica il progetto (validità reale via scratch-vm)
+    // ---- load the project (real validity via scratch-vm)
     const projectData = fs.readFileSync(input);
     let loadedProject;
     try {

@@ -1,19 +1,19 @@
 # -*- coding: utf-8 -*-
 """
-sb3_inspect.py — Reverse engineering di file .sb3 esistenti SENZA leggere project.json.
+sb3_inspect.py — Reverse engineering of existing .sb3 files WITHOUT reading project.json.
 
-Un project.json reale pesa spesso centinaia di KB (decine di migliaia di token).
-Questo tool lo legge al posto tuo (stdlib pura) e restituisce viste COMPATTE:
+A real project.json often weighs hundreds of KB (tens of thousands of tokens).
+This tool reads it for you (pure stdlib) and returns COMPACT views:
 
-    python3 sb3_inspect.py info      game.sb3               # panoramica + stima token + hint genere
-    python3 sb3_inspect.py tree      game.sb3               # sprite -> script numerati (1 riga ciascuno)
+    python3 sb3_inspect.py info      game.sb3               # overview + token estimate + genre hint
+    python3 sb3_inspect.py tree      game.sb3               # sprite -> numbered scripts (1 line each)
     python3 sb3_inspect.py show      game.sb3 Player        # pseudo-codice (sintassi scratchblocks)
     python3 sb3_inspect.py show      game.sb3 Player -s 0,2 # solo gli script #0 e #2
     python3 sb3_inspect.py flow      game.sb3               # broadcast, variabili, custom block, cloni
     python3 sb3_inspect.py find      game.sb3 "score"       # cerca opcode/testo/variabili/messaggi
-    python3 sb3_inspect.py assets    game.sb3 -o assets/    # elenca (e con -o estrae) costumi e suoni
+    python3 sb3_inspect.py assets    game.sb3 -o assets/    # list (and with -o extract) costumes and sounds
     python3 sb3_inspect.py diff      a.sb3 b.sb3 [--scripts] # confronto strutturale (+ pseudo-codice)
-    python3 sb3_inspect.py import    game.sb3 Enemy -o x.py  # estrae uno sprite come frammento builder
+    python3 sb3_inspect.py import    game.sb3 Enemy -o x.py  # extracts a sprite as a builder fragment
     python3 sb3_inspect.py explain   game.sb3               # riassunto euristico (scene/score/win)
     python3 sb3_inspect.py to-python game.sb3 -o rebuild.py --build
                                                               # rigenera il progetto come script
@@ -22,8 +22,8 @@ Questo tool lo legge al posto tuo (stdlib pura) e restituisce viste COMPATTE:
 Accetta anche file .sprite3 (singolo sprite condiviso).
 
 Percorso consigliato per l'AI:  info|explain -> tree -> flow -> show <sprite> -s N -> (find)
--> import <sprite> per copiare un pezzo; to-python per l'intero gioco
--> diff dopo rebuild per verificare la struttura.
+-> import <sprite> to copy a piece; to-python for the whole game
+-> diff after rebuild to verify the structure.
 """
 
 import argparse
@@ -211,7 +211,7 @@ TEMPLATES = {
     "music_setTempo": "set tempo to {TEMPO}",
     "music_changeTempo": "change tempo by {TEMPO}",
     "music_getTempo": "tempo",
-    # --- estensioni comuni (TurboWarp / music / pen / video) ---
+    # --- common extensions (TurboWarp / music / pen / video) ---
     "music_playDrumForBeats": "play drum {DRUM} for {BEATS} beats",
     "music_restForBeats": "rest for {BEATS} beats",
     "music_playNoteForBeats": "play note {NOTE} for {BEATS} beats",
@@ -356,7 +356,7 @@ class Sb3:
             try:
                 self.zf = zipfile.ZipFile(path)
             except zipfile.BadZipFile:
-                die(f"{path} non è uno zip valido (un .sb3/.sprite3 è uno ZIP)")
+                die(f"{path} is not a valid zip (a .sb3/.sprite3 is a ZIP)")
             names = self.zf.namelist()
             # .sb3 → project.json ; .sprite3 → sprite.json
             if "project.json" in names:
@@ -385,7 +385,7 @@ class Sb3:
                 }
                 self.is_sprite3 = True
             else:
-                die("project.json senza 'targets' (è un file sb2/sb? serve sb3)")
+                die("project.json without 'targets' (is this an sb2/sb file? needs sb3)")
         self.targets = [Target(self, t) for t in self.data["targets"]]
         self.monitors = self.data.get("monitors", []) or []
         self.extensions = self.data.get("extensions", []) or []
@@ -668,7 +668,7 @@ def cmd_info(sb, a):
             extra = (f"  x={t.d.get('x')} y={t.d.get('y')} size={t.d.get('size')}"
                      f"{'' if t.d.get('visible', True) else ' (nascosto)'}")
         print(f"TARGET   {t.name} [{kind}]  {len(t.scripts())} script, {len(real)} blocchi, "
-              f"{len(t.d.get('costumes', []))} costumi, {len(t.d.get('sounds', []))} suoni{extra}")
+              f"{len(t.d.get('costumes', []))} costumes, {len(t.d.get('sounds', []))} sounds{extra}")
         lv = t.d.get("variables", {})
         if lv and not t.is_stage:
             print("           var locali: " + ", ".join(f"{v[0]}={v[1]}" for v in lv.values()))
@@ -1377,7 +1377,7 @@ class PyGen:
             f'"""Rebuild di {os.path.basename(sb.path)} generato da sb3_inspect.py to-python.',
             "",
             "Script nel formato della skill scratch-game-dev (sb3_builder). Modificalo e rilancialo:",
-            "i costumi/suoni originali sono nella cartella *_assets accanto a questo file.",
+            "original costumes/sounds are in the *_assets folder next to this file.",
             '"""',
             "import hashlib",
             "import os",
@@ -1452,7 +1452,7 @@ def compare(orig, rebuilt):
         if d:
             diffs.append(f"{name}: opcode persi {dict(d)}")
         if e:
-            diffs.append(f"{name}: opcode in più {dict(e)}")
+            diffs.append(f"{name}: extra opcodes {dict(e)}")
     return diffs
 
 
@@ -1582,7 +1582,7 @@ def cmd_diff(sb_a, a):
     print(f"A: {sb_a.path}  ({len(sb_a.targets)} target)")
     print(f"B: {sb_b.path}  ({len(sb_b.targets)} target)")
     if not diffs and not only_a and not only_b:
-        print("struttura identica ✔ (target, costumi, suoni, variabili, liste, estensioni)")
+        print("identical structure ✔ (targets, costumes, sounds, variables, lists, extensions)")
         if not getattr(a, "scripts", False):
             return
         # still may want script-level even if structure matches
@@ -1669,7 +1669,7 @@ def _genre_hints(sb):
 
 
 # ====================================================================
-# import — estrae uno sprite (o script) come frammento sb3_builder
+# import — extracts a sprite (or script) as an sb3_builder fragment
 # ====================================================================
 
 def cmd_import(sb, a):
@@ -1693,7 +1693,7 @@ def cmd_import(sb, a):
     lines.append("# import sb3_builder as S")
     lines.append("# import assets as A")
     lines.append("")
-    lines.append("# --- asset di questo sprite (SVG/WAV già estratti se --extract-assets) ---")
+    lines.append("# --- assets of this sprite (SVG/WAV already extracted if --extract-assets) ---")
 
     assets_dir = None
     if a.extract_assets:
@@ -1912,7 +1912,7 @@ def main():
     p.add_argument("query")
     p.add_argument("--regex", action="store_true")
     p.add_argument("--limit", type=int, default=40)
-    p = sub.add_parser("assets", help="elenca/estrae costumi e suoni")
+    p = sub.add_parser("assets", help="list/extract costumes and sounds")
     p.add_argument("file")
     p.add_argument("-o", "--out")
     p = sub.add_parser("to-python", help="genera uno script sb3_builder equivalente")
@@ -1928,13 +1928,13 @@ def main():
     p.add_argument("--scripts", action="store_true",
                    help="mostra anche pseudo-codice degli script diversi")
 
-    p = sub.add_parser("import", help="estrae uno sprite come frammento sb3_builder")
+    p = sub.add_parser("import", help="extract a sprite as an sb3_builder fragment")
     p.add_argument("file")
     p.add_argument("target", help="nome sprite da importare")
     p.add_argument("-o", "--out")
     p.add_argument("-s", "--script", help="solo certi script, es. 0,2,4-6")
     p.add_argument("--extract-assets", action="store_true",
-                   help="estrae costumi/suoni in <out>_assets/")
+                   help="extract costumes/sounds into <out>_assets/")
     p.add_argument("--keep-loose", action="store_true")
 
     p = sub.add_parser("explain", help="riassunto euristico one-screen (guess)")

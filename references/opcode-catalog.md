@@ -1,21 +1,21 @@
-# Catalogo opcodes — firme esatte (verificate su scratch-blocks compilato + fixture sb3 reali di scratch-vm)
+# Opcode catalog — exact signatures (verified on compiled scratch-blocks + real scratch-vm sb3 fixtures)
 
-Ogni firma qui sotto è derivata da DUE fonti reali:
-1. `src/blocks/*.ts` + `dist/main.mjs` di **scratch-blocks** (field_dropdown = FIELD,
-   input_value = può contenere blocchi → menu shadow quando è un dropdown)
-2. fixture `.sb3` reali del repo **scratch-vm** (serializzazioni prodotte dall'editor)
+Every signature below is derived from TWO real sources:
+1. `src/blocks/*.ts` + `dist/main.mjs` of **scratch-blocks** (field_dropdown = FIELD,
+   input_value = can contain blocks → menu shadow when it is a dropdown)
+2. real `.sb3` fixtures from the **scratch-vm** repo (serializations produced by the editor)
 
-⚠️ **CONVENZIONE CRITICA**: i prefissi core sono SINGOLARI — `event_*`,
-`operator_*`. Le forme plurali `events_*` / `operators_*` sono il typo più
-comune e TurboWarp le rifiuta al load con `Unknown extension`.
+⚠️ **CRITICAL CONVENTION**: core prefixes are SINGULAR — `event_*`,
+`operator_*`. The plural forms `events_*` / `operators_*` are the most common
+typo and TurboWarp rejects them at load with `Unknown extension`.
 
-Forme input:
+Input forms:
 - `[1, [4,"10"]]` literal → helper `S.v(10)`, `S.s("x")`, `S.color("#hex")`
 - `[1, menuId]` menu shadow → `S.menu(opcode, {FIELD: value})`
-- `[2, blockId]` boolean/reporter/substack → passa il Block o `S.seq(...)`
-- `[3, shadow, block]` shadow oscurato (es. variabile dentro slot numerico)
+- `[2, blockId]` boolean/reporter/substack → pass the Block or `S.seq(...)`
+- `[3, shadow, block]` obscured shadow (e.g. variable inside numeric slot)
 
-Notazione: `F(NAME, "val")` = FIELD del blocco, `M(op, NAME, "val")` = menu shadow.
+Notation: `F(NAME, "val")` = block FIELD, `M(op, NAME, "val")` = menu shadow.
 
 ## Motion (prefix `motion_`)
 
@@ -49,7 +49,7 @@ Notazione: `F(NAME, "val")` = FIELD del blocco, `M(op, NAME, "val")` = menu shad
 | looks_nextbackdrop | — | |
 | looks_changesizeby / looks_setsizeto | CHANGE / SIZE | |
 | looks_changeeffectby | CHANGE + F(EFFECT, "GHOST") ⚠️ FIELD | |
-| looks_seteffectto | VALUE + F(EFFECT, "GHOST") ⚠️ opcode è seteffect**to** | |
+| looks_seteffectto | VALUE + F(EFFECT, "GHOST") ⚠️ opcode is seteffect**to** | |
 | looks_cleargraphiceffects | — | |
 | looks_show / looks_hide | — | |
 | looks_gotofrontback | — | F(FRONT_BACK, "front") ⚠️ FIELD |
@@ -157,10 +157,10 @@ Valori tasti: "space","up arrow","down arrow","left arrow","right arrow","any","
 ## Procedures (custom blocks)
 
 `jump = sprite.custom_block("jump %n", [("HEIGHT", 10)])` →
-`sprite.script(jump.hat, corpo)` con argomenti `S.arg("HEIGHT")` /
+`sprite.script(jump.hat, body)` with arguments `S.arg("HEIGHT")` /
 `S.arg_bool("FLAG")`; chiamata `sprite.call(jump, HEIGHT=S.v(20))`.
 Formati argomento: `%s` text, `%n` number, `%b` boolean.
-Le chiavi degli input di procedures_call sono gli ARGUMENT IDS (da TurboWarp
+The input keys of procedures_call are the ARGUMENT IDS (from TurboWarp
 scratch3_procedures.js). Reporter-call richiede `mutation.return` + estensione
 `procedures_enable_return` (TurboWarp).
 
@@ -168,7 +168,7 @@ Serializzazione reference:
 ```json
 procedures_definition  inputs: {"custom_block": [1, "<protoId>"]}
 procedures_prototype   shadow, mutation {proccode, argumentids, argumentnames,
-                       argumentdefaults, warp, (return per TW)}
+                       argumentdefaults, warp, (return for TW)}
 procedures_call        mutation {proccode, argumentids, warp}, inputs {"<argId>": [1, prim]}
 argument_reporter_string_number / _boolean  F(VALUE, "NOME")
 ```
@@ -203,6 +203,6 @@ MIDI: C4=60, D4=62, E4=64, G4=67, A4=69, C5=72. Menu estensione: opcode
 - TurboWarp core: `tw_getLastKeyPressed`, `tw_getMouseButtonIsDown` (menu
   tw_menu_MOUSE_BUTTON "0 primary"/"1 middle"/"2 secondary"),
   `tw_getInterpreterState`... opcode `tw_*`.
-- `procedures_enable_return`: abilita procedures_return per custom block
+- `procedures_enable_return`: enables procedures_return for custom blocks
   reporter (TW).
 - PenguinMod/TW gallery: catalogo completo in references/extensions.md.

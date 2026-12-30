@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Coin Dash — gioco arcade completo generato con la skill scratch-game-dev.
+"""Coin Dash — complete arcade game generated with the scratch-game-dev skill.
 
-Menu → Game → GameOver/Win. Player con frecce, monete con cloni, nemici
-che inseguono, invulnerabilità dopo il colpo, score/lives con monitor,
-SFX procedurali, broadcast per le scene.
+Menu → Game → GameOver/Win. Player with arrows, coins with clones, enemies
+that chase, invulnerability after hit, score/lives with monitors,
+Procedural SFX, broadcasts for scenes.
 """
 import os
 import sys
@@ -16,7 +16,7 @@ WIN_SCORE = 15
 p = S.Project()
 stage = p.stage
 
-# ---------------- stage: 4 backdrops + suoni ----------------
+# ---------------- stage: 4 backdrops + sounds ----------------
 stage.costume(A.backdrop("#0a1630", "#16336b", style="night"), name="Menu",
               rotation_center=(240, 180))
 stage.costume(A.backdrop("#1b2f4b", "#335f9e", style="grid"), name="Game",
@@ -65,7 +65,7 @@ player.script(
     )),
 )
 
-# gioco: movimento con le frecce + limiti bordi
+# game: movement with arrows + edge limits
 player.script(
     p.broadcast_receive("start game"),
     S.blk("control_forever", SUBSTACK=S.seq(
@@ -88,7 +88,7 @@ player.script(
     )),
 )
 
-# danno: lampeggio e invulnerabilità
+# damage: flash and invulnerability
 player.script(
     p.broadcast_receive("hurt"),
     S.blk("looks_seteffectto", fields={"EFFECT": ["GHOST", None]}, VALUE=S.v(60)),
@@ -176,7 +176,7 @@ button.script(
 )
 
 # ---------------- logica di scena / spawner (Stage) ----------------
-# spawner monete
+# coin spawner
 stage.script(
     p.broadcast_receive("start game"),
     S.blk("control_forever", SUBSTACK=S.seq(
@@ -186,7 +186,7 @@ stage.script(
     )),
 )
 
-# spawner nemici
+# enemy spawner
 stage.script(
     p.broadcast_receive("start game"),
     S.blk("control_forever", SUBSTACK=S.seq(
@@ -229,4 +229,4 @@ if __name__ == "__main__":
     proj = p.build(out)
     blocks = sum(len(t["blocks"]) for t in proj["targets"])
     print(f"OK {out}: {len(proj['targets'])} target, {blocks} blocchi, "
-          f"estensioni={proj['extensions']}")
+          f"extensions={proj['extensions']}")

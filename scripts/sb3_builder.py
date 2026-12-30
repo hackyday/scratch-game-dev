@@ -131,7 +131,7 @@ def angle(x):
 def color(hexstr):
     """colour_picker primitive ('#aabbcc')."""
     if not re.match(r"^#[0-9a-fA-F]{6}$", hexstr):
-        raise BuilderError(f"colore non valido: {hexstr!r} (usa '#rrggbb')")
+        raise BuilderError(f"invalid color: {hexstr!r} (usa '#rrggbb')")
     return [9, hexstr]
 
 
@@ -247,7 +247,7 @@ def blk(opcode, **kwargs):
                         and isinstance(val[0], int))
         if not (is_primitive or isinstance(val, (Block, Seq))):
             raise BuilderError(
-                f"{opcode}: il kwarg {name}={val!r} non è un input valido. "
+                f"{opcode}: kwarg {name}={val!r} is not a valid input. "
                 f"I campi (menu/variabili) vanno passati via fields={{...}}"
             )
         inputs[name] = val
@@ -265,7 +265,7 @@ def menu(opcode, fields):
         "event_touchingobjectmenu",
     ):
         raise BuilderError(
-            f"{opcode!r} non sembra un menu (opcode di menu finiscono per 'menu' "
+            f"{opcode!r} does not look like a menu (menu opcodes end with 'menu' "
             f"o sono noti). Controlla il catalogo opcodes."
         )
     norm = {}
@@ -483,7 +483,7 @@ class Target:
                 b._next_obj = None
             if b.opcode in CAP_BLOCKS and b.next:
                 raise BuilderError(
-                    f"{b.opcode} è un cap block (non può avere blocchi sotto di sé)"
+                    f"{b.opcode} is a cap block (cannot have blocks under it)"
                 )
         return chain
 
@@ -510,7 +510,7 @@ class Target:
         if isinstance(val, (list, tuple)):
             if len(val) >= 2 and isinstance(val[0], int):
                 if val[0] in (1, 2, 3):
-                    # già nella forma sb3 [type, ...]
+                    # already in sb3 form [type, ...]
                     if val[0] == 1 and isinstance(val[1], Block):
                         m = val[1]
                         if not m.shadow:
@@ -547,7 +547,7 @@ class Target:
     def _check_reuse(self, b):
         if getattr(b, "_used", False):
             raise BuilderError(
-                f"il blocco {b.opcode} è usato in più input: creane una "
+                f"block {b.opcode} is used in multiple inputs: create a "
                 f"copia per ogni uso"
             )
         b._used = True
@@ -741,7 +741,7 @@ class Project:
                 if b.parent is None and not b.topLevel and not b.shadow:
                     raise BuilderError(
                         f"blocco orfano {b.opcode} ({b.id}) in {t.name}: "
-                        f"non è collegato a nessuno script"
+                        f"is not connected to any script"
                     )
             blocks_out = {bid: b.serialize() for bid, b in t.blocks.items()}
             base = {

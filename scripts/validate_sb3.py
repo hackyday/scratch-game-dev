@@ -8,12 +8,12 @@ Uso:
 
 Controlla (derivati da scratch-vm/scratch-parser):
   1. zip leggibile, project.json presente e parsabile
-  2. struttura targets (stage per primo con isStage, layerOrder progressivi)
-  3. costumi/suoni: entry valide + asset presenti nello zip con md5 corretto
+  2. targets structure (stage first with isStage, progressive layerOrder)
+  3. costumes/sounds: valid entries + assets present in the zip with correct md5
   4. blocchi: opcode sintattici, next/parent coerenti, cap blocks, input
      serializzati nella forma sb3 corretta, primitive valide
   5. variabili/liste/broadcast referenziate esistono
-  6. estensioni: opcodes esterni coperti da un'estensione dichiarata
+  6. extensions: external opcodes covered by a declared extension
   7. procedure: mutation prototype/call coerenti, argument reporters ok
   8. monitor: variabili esistenti
 """
@@ -27,7 +27,7 @@ from io import BytesIO
 
 # Prefissi core ESATTI (da scratch-vm sb3.js CORE_EXTENSIONS).
 # ATTENZIONE: i core opcode sono SINGOLARI: event_*, operator_*.
-# Le forme plurali (events_*, operators_*) sono il typo più comune e
+# The plural forms (events_*, operators_*) are the most common typo and
 # TurboWarp le rifiuta come "Unknown extension".
 CORE_PREFIXES = {
     "motion", "looks", "sound", "event", "control", "sensing",
@@ -38,7 +38,7 @@ PRIMITIVE_TYPES = {4, 5, 6, 7, 8, 9, 10, 11, 12, 13}
 KNOWN_MENU_FIELD = re.compile(r"^[A-Z][A-Z_0-9]*$")
 
 # Opcode core conosciuti (da opcode-catalog.md + extensions.md).
-# Usato dal validatore per rilevare typo (es. looks_setsize → looks_setsizeto)
+# Used by the validator to detect typos (e.g. looks_setsize → looks_setsizeto)
 KNOWN_OPCODES = frozenset({
     "argument_reporter_boolean",
     "argument_reporter_string_number",
@@ -231,17 +231,17 @@ def _suggest_opcode(op, known=None):
     known = known or KNOWN_OPCODES
     if op in known:
         return None
-    # 1) se op è prefisso di un noto (looks_setsize ⊂ looks_setsizeto)
+    # 1) if op is a prefix of a known one (looks_setsize ⊂ looks_setsizeto)
     longer = [k for k in known if k.startswith(op) and k != op]
     if longer:
         longer.sort(key=len)
         return longer[0]
-    # 2) se un noto è prefisso di op
+    # 2) if a known one is a prefix of op
     shorter = [k for k in known if op.startswith(k) and k != op]
     if shorter:
         shorter.sort(key=len, reverse=True)
         return shorter[0]
-    # 3) stesso prefisso + più token in comune + distanza di lunghezza
+    # 3) same prefix + more tokens in common + length distance
     prefix = op.split("_", 1)[0]
     cands = [k for k in known if k.startswith(prefix + "_")]
     tokens = set(op.split("_"))
@@ -249,7 +249,7 @@ def _suggest_opcode(op, known=None):
     for c in cands:
         ct = set(c.split("_"))
         score = len(tokens & ct) * 2 - abs(len(c) - len(op)) * 0.05
-        # bonus se condividono lo stem dopo il prefisso
+        # bonus if they share the stem after the prefix
         if op.split("_")[1:2] == c.split("_")[1:2]:
             score += 3
         scored.append((score, c))
@@ -276,7 +276,7 @@ def validate(path, quiet=False):
     try:
         proj = json.loads(zf.read("project.json"))
     except Exception as e:
-        iss.error(f"project.json non è JSON valido: {e}")
+        iss.error(f"project.json is not valid JSON: {e}")
         return iss
 
     for key in ("targets", "monitors", "extensions", "meta"):
@@ -328,7 +328,7 @@ def validate(path, quiet=False):
         name = t.get("name", "?")
         blocks = t.get("blocks", {})
 
-        # costumi e suoni
+        # costumes and sounds
         costumes = t.get("costumes", [])
         if not costumes:
             iss.error(f"{name}: nessun costume")
@@ -363,7 +363,7 @@ def validate(path, quiet=False):
         hat_seen = set()
         for bid, b in blocks.items():
             if not isinstance(b, dict):
-                iss.error(f"{name}/{bid}: blocco non è un oggetto")
+                iss.error(f"{name}/{bid}: block is not an object")
                 continue
             op = b.get("opcode")
             if not op or not re.match(r"^[\w-]+_[\w-]+$", str(op)):
@@ -375,7 +375,7 @@ def validate(path, quiet=False):
                 suggestion = _suggest_opcode(op)
                 hint = f" — forse intendevi {suggestion!r}?" if suggestion else ""
                 iss.error(
-                    f"{name}/{bid}: opcode {op!r} usa il prefisso plurale "
+                    f"{name}/{bid}: opcode {op!r} uses the plural prefix "
                     f"'{op_prefix}_' — i core sono SINGOLARI: usa "
                     f"{'event_' if op_prefix == 'events' else 'operator_'}* "
                     f"(errore 'Unknown extension' al load){hint}")
@@ -385,7 +385,7 @@ def validate(path, quiet=False):
                 hint = f" — forse intendevi {suggestion!r}?" if suggestion else ""
                 iss.error(
                     f"{name}/{bid}: opcode core sconosciuto {op!r}{hint} "
-                    f"(non è in opcode-catalog.md; tipico typo tipo "
+                    f"(not in opcode-catalog.md; typical typo like "
                     f"looks_setsize→looks_setsizeto)")
             for k in ("next", "parent", "inputs", "fields", "shadow", "topLevel"):
                 if k not in b:
@@ -430,7 +430,7 @@ def validate(path, quiet=False):
                     if isinstance(target_b, dict) and not target_b.get("shadow"):
                         iss.warn(
                             f"{name}/{bid} ({op}): input {iname} tipo 1 ma "
-                            f"il blocco non è shadow")
+                            f"the block is not a shadow")
                 if itype == 3 and len(ival) < 3:
                     iss.error(f"{name}/{bid} ({op}): input {iname} tipo 3 "
                               f"deve essere [3, shadow, block]")
@@ -490,7 +490,7 @@ def validate(path, quiet=False):
         if not hat_seen and blocks:
             iss.warn(f"{name}: nessuno script (nessun hat block)")
 
-    # ---- 6. estensioni -------------------------------------------------
+    # ---- 6. extensions -------------------------------------------------
     declared = set(proj.get("extensions", []))
     used = set()
     for t in targets:
@@ -535,7 +535,7 @@ def validate(path, quiet=False):
         if iss.ok() and not iss.warnings:
             print(f"OK — {path}: {len(targets)} target, "
                   f"{sum(len(t.get('blocks', {})) for t in targets)} blocchi, "
-                  f"{len(declared)} estensioni")
+                  f"{len(declared)} extensions")
         else:
             for e in iss.errors:
                 print(f"ERROR: {e}")

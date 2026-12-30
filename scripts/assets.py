@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-assets.py — Generatori procedurali di asset per giochi Scratch.
+assets.py — Procedural asset generators for Scratch games.
 
-Tutti i generatori restituiscono dati pronti per Target.costume() /
-Target.sound() di sb3_builder:
+All generators return data ready for Target.costume() /
+Target.sound() of sb3_builder:
     player.costume(A.ship("#ffcc00"), name="player", rotation_center=(32,32))
     player.sound(A.sfx_jump(), name="jump")
 
-SVG = coordinate 64x64 (sprite) o 480x360 (backdrop). Il rotation center
-corrisponde al centro dell'immagine, così la rotazione di Scratch è corretta.
+SVG = 64x64 coordinates (sprite) or 480x360 (backdrop). The rotation center
+corresponds to the image center, so Scratch rotation is correct.
 """
 
 import math
@@ -27,12 +27,12 @@ def _wrap(w, h, body):
 
 def _hex(c):
     if not (isinstance(c, str) and c.startswith("#") and len(c) == 7):
-        raise ValueError(f"colore non valido: {c!r}")
+        raise ValueError(f"invalid color: {c!r}")
     return c
 
 
 def _shade(c, factor):
-    """Ritorna il colore scurito/schiarito (factor <1 scurisce, >1 schiarisce)."""
+    """Returns the darkened/lightened color (factor <1 darkens, >1 lightens)."""
     r = int(c[1:3], 16); g = int(c[3:5], 16); b = int(c[5:7], 16)
     r = min(255, max(0, int(r * factor)))
     g = min(255, max(0, int(g * factor)))
@@ -67,7 +67,7 @@ def square(fill, stroke="#222222", size=64, rx=8):
 
 
 def triangle(fill, stroke="#222222", size=64):
-    """Triangolo orientato verso destra (già in direzione Scratch 90°)."""
+    """Triangle oriented right (already in Scratch direction 90°)."""
     m = 6
     pts = f"{size-m},{size/2} {m},{m} {m},{size-m}"
     return _wrap(size, size,
@@ -279,7 +279,7 @@ _NOTE = {"C4": 261.6, "D4": 293.7, "E4": 329.6, "F4": 349.2, "G4": 392.0,
 
 
 def melody_names(names, note_dur=0.15, wave_type="square", volume=0.4):
-    """melody con nomi di nota: melody_names(['C4','E4','G4','C5','R','G4'])"""
+    """melody with note names: melody_names(['C4','E4','G4','C5','R','G4'])"""
     return melody([_NOTE[n] for n in names], note_dur, wave_type, volume)
 
 

@@ -1,15 +1,15 @@
-# Formato .sb3 — specifica (da scratch-vm/src/serialization/sb3.js)
+# .sb3 format — specification (from scratch-vm/src/serialization/sb3.js)
 
-Un `.sb3` è uno ZIP (asset compressi, project.json) contenente:
+A `.sb3` is a ZIP (compressed assets, project.json) containing:
 
 ```
 project.json
-<md5hex>.svg | <md5hex>.png   (costumi)
-<md5hex>.wav | <md5hex>.mp3   (suoni)
+<md5hex>.svg | <md5hex>.png   (costumes)
+<md5hex>.wav | <md5hex>.mp3   (sounds)
 ```
 
-Il nome di ogni asset è `md5ext = md5(bytes) + estensione`; `assetId` nel JSON
-è l'md5 puro. Il builder e il validatore lo gestiscono.
+The name of every asset is `md5ext = md5(bytes) + extension`; `assetId` in the JSON
+is the pure md5. The builder and validator handle it.
 
 ## project.json
 
@@ -22,11 +22,11 @@ Il nome di ogni asset è `md5ext = md5(bytes) + estensione`; `assetId` nel JSON
 }
 ```
 
-- `targets[0]` è SEMPRE lo Stage (`isStage: true`, `layerOrder: 0`).
-- Prefissi core degli opcode (SINGOLARI, da scratch-vm sb3.js CORE_EXTENSIONS):
+- `targets[0]` is ALWAYS the Stage (`isStage: true`, `layerOrder: 0`).
+- Core opcode prefixes (SINGULAR, from scratch-vm sb3.js CORE_EXTENSIONS):
   motion, looks, sound, event, control, sensing, operator, data, procedures,
-  argument, colour, math. ⚠️ `events_*`/`operators_*` sono TYPO: TurboWarp
-  li tratta come estensioni sconosciute e il load fallisce.
+  argument, colour, math. ⚠️ `events_*`/`operators_*` are TYPOS: TurboWarp
+  treats them as unknown extensions and loading fails.
 
 ## Stage target
 
@@ -52,15 +52,15 @@ Il nome di ogni asset è `md5ext = md5(bytes) + estensione`; `assetId` nel JSON
 
 ## Sprite target
 
-Come Stage più, senza tempo/video*:
+Like Stage plus, without tempo/video*:
 ```json
 { "isStage": false, "name": "Sprite1",
   "visible": true, "x": 0, "y": 0, "size": 100, "direction": 90,
   "draggable": false, "rotationStyle": "all around", "layerOrder": 1 }
 ```
 `rotationStyle`: "all around" | "left-right" | "don't rotate".
-Costume sprite: `rotationCenter` = punto di rotazione; per sprite 64x64 centrato
-→ (32,32). `bitmapResolution: 2` solo per PNG grandi (retina); SVG → 1.
+Sprite costume: `rotationCenter` = rotation point; for centered 64x64 sprite
+→ (32,32). `bitmapResolution: 2` only for large PNGs (retina); SVG → 1.
 
 ## Blocchi (la parte crittica)
 
@@ -82,9 +82,9 @@ Costume sprite: `rotationCenter` = punto di rotazione; per sprite 64x64 centrato
 | forma | significato |
 |---|---|
 | `[1, [primitive]]` | shadow inline (valore letterale) |
-| `[1, "<menuId>"]` | shadow menu (blocco shadow separato) |
-| `[2, "<blockId>"]` | solo blocco (boolean/reporter/substack) |
-| `[3, "<shadowId>", "<blockId>"]` | shadow oscurato da un blocco |
+| `[1, "<menuId>"]` | menu shadow (separate shadow block) |
+| `[2, "<blockId>"]` | block only (boolean/reporter/substack) |
+| `[3, "<shadowId>", "<blockId>"]` | shadow obscured by a block |
 
 ### Primitive compresse (array dentro gli input)
 
@@ -92,8 +92,8 @@ Costume sprite: `rotationCenter` = punto di rotazione; per sprite 64x64 centrato
 |---|---|---|
 | 4 | math_number | qualsiasi numero `S.v()` |
 | 5 | math_positive_number | ≥0 |
-| 6 | math_whole_number | intero ≥0 |
-| 7 | math_integer | intero |
+| 6 | math_whole_number | whole number ≥0 |
+| 7 | math_integer | integer |
 | 8 | math_angle | angolo |
 | 9 | colour_picker | `["#rrggbb"]` `S.color()` |
 | 10 | text | stringhe `S.s()` |
@@ -108,7 +108,7 @@ Costume sprite: `rotationCenter` = punto di rotazione; per sprite 64x64 centrato
               "fields": { "KEY_OPTION": ["space", null] },
               "shadow": true, "topLevel": false }
 ```
-Menu/dropdown che sono FIELD diretti (senza shadow), verificati su
+Menu/dropdown that are direct FIELDs (no shadow), verified on
 scratch-blocks compilato e fixture reali: `event_whenkeypressed` (KEY_OPTION),
 `event_whengreaterthan` (WHENGREATERTHANMENU), `event_whenbackdropswitchesto`
 (BACKDROP), `event_whenbroadcastreceived` (BROADCAST_OPTION), `control_stop`
@@ -117,7 +117,7 @@ scratch-blocks compilato e fixture reali: `event_whenkeypressed` (KEY_OPTION),
 `operator_mathop` (OPERATOR), `looks_seteffectto`/`looks_changeeffectby`
 (EFFECT), `looks_gotofrontback` (FRONT_BACK),
 `looks_goforwardbackwardlayers` (FORWARD_BACKWARD), `data_*` (VARIABLE/LIST).
-I menu-shadow reali finiscono per `_menu` o sono: looks_costume,
+Real menu-shadows end with `_menu` or are: looks_costume,
 looks_backdrops, sound_sounds_menu, sensing_keyoptions,
 sensing_touchingobjectmenu, sensing_distancetomenu,
 sensing_of_object_menu, motion_goto_menu, motion_pointtowards_menu,
@@ -135,14 +135,14 @@ music_menu_INSTRUMENT, videoSensing_menu_VIDEO_STATE.
     "proccode": "jump %n", "argumentids": "[\"a\",\"b\"]",
     "argumentnames": "[\"HEIGHT\"]", "argumentdefaults": "[\"10\"]",
     "warp": "true", "return": "true?" } }
-// call — input keys sono gli ARGUMENT IDS (non i nomi)!
+// call — input keys are the ARGUMENT IDS (not the names)!
 { "opcode": "procedures_call",
   "mutation": { "proccode": "jump %n", "argumentids": "[\"a\"]", "warp": "true", "return": "true?" },
   "inputs": { "<argumentId>": [1, [4, "20"]] } }
-// control_stop: mutation { "hasnext": "false" } (o "true" per "other scripts in sprite")
+// control_stop: mutation { "hasnext": "false" } (or "true" for "other scripts in sprite")
 ```
 
-### Argument reporter (dentro il corpo della definizione)
+### Argument reporter (inside the definition body)
 
 ```json
 { "opcode": "argument_reporter_string_number", "fields": { "VALUE": ["HEIGHT", null] } }
@@ -157,18 +157,18 @@ music_menu_INSTRUMENT, videoSensing_menu_VIDEO_STATE.
   "width": 0, "height": 0, "x": 5, "y": 5, "visible": true,
   "sliderMin": 0, "sliderMax": 100, "isDiscrete": true }
 ```
-`id` per un monitor di variabile = l'id della variabile.
+`id` for a variable monitor = the variable id.
 
 ## Coordinate stage
 
 480x360; centro (0,0); x ∈ [-240, 240]; y ∈ [-180, 180]. Suolo visivo tipico:
 y = -160. TurboWarp permette stage fino a 1024x960 (opzione packager `--stage`).
 
-## Note di caricamento (perché il formato è rigoroso)
+## Loading notes (why the format is strict)
 
 - scratch-vm accetta input `[2, id]` anche dove l'editor metterebbe uno shadow.
-- Blocchi con opcode sconosciuti (estensione non caricata) restano nel progetto
+- Blocks with unknown opcodes (extension not loaded) remain in the project
   ma non fanno nulla.
 - `next`/`parent` rotti NON bloccano il caricamento ma rompono l'editor: il
-  validatore li controlla per questo.
-- Il campo `meta.vm` non viene validato, ma i parser vecchi leggono `semver`.
+  the validator checks them for this.
+- The `meta.vm` field is not validated, but old parsers read `semver`.
