@@ -1,21 +1,21 @@
 # scratch-game-dev
 
-Skill per generare giochi Scratch (`.sb3`) interamente via codice — senza editor.
+Skill to generate complete Scratch games (`.sb3`) entirely via code — no editor required.
 
-## Install veloce (agenti / Claude / Cursor)
+## Quick install (agents / Claude / Cursor)
 
 ```bash
 git clone --depth 1 https://github.com/hackyday/scratch-game-dev.git
 ```
 
-Niente `npm install` per generare/validare `.sb3`.  
-Solo se serve HTML giocabile:
+No `npm install` needed to generate/validate `.sb3` files.  
+Only required if you need playable HTML:
 
 ```bash
 cd scratch-game-dev/scripts && npm install --omit=dev --no-fund --no-audit
 ```
 
-## Uso rapido
+## Quick usage
 
 ```python
 import sys, os
@@ -34,27 +34,27 @@ sp.script(S.when_flag(), S.blk("control_forever", SUBSTACK=S.seq(
 p.build("game.sb3")
 ```
 
-API completa: [`references/api.md`](references/api.md)  
-Istruzioni agente: [`SKILL.md`](SKILL.md)
+Full API: [`references/api.md`](references/api.md)  
+Agent instructions: [`SKILL.md`](SKILL.md)
 
-## Esempi
+## Examples
 
-| Cartella | Cosa |
-|----------|------|
-| `examples/hello` | Minimo (flag + bounce) |
-| `examples/pen_sandbox` | Disegno col mouse (pen) |
-| `examples/mini_platformer` | Gravità + jump |
-| `examples/coin_dash` | Arcade completo |
+| Folder | Description |
+|--------|-------------|
+| `examples/hello` | Minimal (flag + bounce) |
+| `examples/pen_sandbox` | Mouse drawing (pen) |
+| `examples/mini_platformer` | Gravity + jump |
+| `examples/coin_dash` | Complete arcade |
 
 ```bash
-python3 scripts/smoke_test.py   # build + validate di tutti gli esempi
+python3 scripts/smoke_test.py   # build + validate all examples
 ```
 
-## Struttura
+## Structure
 
 ```
 SKILL.md
 scripts/          sb3_builder, assets, validate, inspect, smoke_test
-references/       api.md + cataloghi (carica solo se serve)
+references/       api.md + catalogs (load only when needed)
 examples/
 ```
