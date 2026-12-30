@@ -1,0 +1,6 @@
+Rigenerare il gioco (servono numpy, pillow, scipy, font DejaVu):
+  git clone https://github.com/hackyday/scratch-game-dev
+  mkdir -p img
+  python3 scenes.py f0 f1 f2 f3 f4 d0 d1 d2 m0 m1 m2 fine buio j0 j1
+  python3 build.py
+Prova automatica: npm i scratch-vm@4 && node bot.js

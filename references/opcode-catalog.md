@@ -93,7 +93,7 @@ Valori tasti: "space","up arrow","down arrow","left arrow","right arrow","any","
 | control_repeat | TIMES=[1,[6,"10"]], SUBSTACK=[2,id] | |
 | control_forever | SUBSTACK | |
 | control_if | CONDITION=[2,id], SUBSTACK | |
-| control_ifelse | CONDITION, SUBSTACK, SUBSTACK2 | |
+| control_if_else | CONDITION, SUBSTACK, SUBSTACK2 | |
 | control_wait_until / control_repeat_until | CONDITION (+SUBSTACK) | |
 | control_while / control_for_each | (TurboWarp) | |
 | control_stop | — | F(STOP_OPTION, "all"/"this script"/"other scripts in sprite") + mutation {"hasnext":"false"} ⚠️ FIELD. Usa `S.stop()` |

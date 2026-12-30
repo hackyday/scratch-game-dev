@@ -45,10 +45,40 @@ Agent instructions: [`SKILL.md`](SKILL.md)
 | `examples/pen_sandbox` | Mouse drawing (pen) |
 | `examples/mini_platformer` | Gravity + jump |
 | `examples/coin_dash` | Complete arcade |
+| `examples/grainforge` | Falling-sand & chemistry simulator |
+| `examples/raytracer` | 3D ray tracer with shadows & reflections (pen) |
+| `examples/countdown3d` | 3D holiday countdown (requires `fonttools` + Poppins Bold font) |
+| `examples/la_conta` | First-person horror maze (requires `numpy`, `pillow`, DejaVu fonts) |
+| `examples/la_veglia` | Raymarched horror game + test bot (requires `numpy`, `pillow`, `scipy`, DejaVu fonts; see `LEGGIMI.txt`) |
+| `examples/llm_scratch` | Llama-architecture LLM in Scratch blocks (requires `numpy`, `huggingface_hub`) |
 
 ```bash
 python3 scripts/smoke_test.py   # build + validate all examples
 ```
+
+## Showcase
+
+### Raytracer (`examples/raytracer`)
+3D ray tracer running in Scratch (pen extension) with reflections, checkered floor, and soft shadows.
+
+![Raytracer showcase](examples/raytracer/preview.webp)
+
+### Countdown 3D (`examples/countdown3d`)
+Extruded 3D holiday countdown with procedural themes generated from Python + `fonttools`.
+
+![Countdown 3D showcase](examples/countdown3d/preview.webp)
+
+### La Veglia (`examples/la_veglia`)
+Raymarched horror game with procedural audio, custom HUD, and an automated `scratch-vm` test bot.
+
+![La Veglia screens](examples/la_veglia/preview.webp)
+
+<details>
+<summary>All 15 raymarched scenes (mild horror imagery)</summary>
+
+![La Veglia raymarched scenes](examples/la_veglia/renders.webp)
+
+</details>
 
 ## Structure
 
@@ -58,3 +88,7 @@ scripts/          sb3_builder, assets, validate, inspect, smoke_test
 references/       api.md + catalogs (load only when needed)
 examples/
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 hackyday
