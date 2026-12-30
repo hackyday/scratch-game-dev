@@ -1,6 +1,6 @@
 # Public API — sb3_builder + assets
 
-Fonte di verità per gli agenti. Non inventare metodi: usa solo ciò che è qui.
+Source of truth for agents. Do not invent methods: use only what is documented here.
 
 ## Import
 
@@ -16,32 +16,32 @@ import assets as A
 
 ```python
 p = S.Project()
-p.stage                          # Target stage (già creato)
+p.stage                          # Target stage (already created)
 sp = p.sprite("Name", x=0, y=0, size=100, direction=90,
               visible=True, rotationStyle="all around"|"left-right"|"don't rotate")
-vid = p.variable("score", 0)     # globale; ritorna id
-lid = p.list("inv", [])          # globale
-p.monitor("score", x=5, y=5)     # monitor variabile globale
-p.use_extension("pen")           # o music, jg_3d, ...
+vid = p.variable("score", 0)     # global; returns id
+lid = p.list("inv", [])          # global
+p.monitor("score", x=5, y=5)     # global variable monitor
+p.use_extension("pen")           # or music, jg_3d, ...
 p.build("out.sb3")
 ```
 
-### Riferimenti valore (per input)
+### Value references (for inputs)
 
 ```python
 S.v(10) S.pos(5) S.whole(3) S.integer(-1) S.angle(90) S.color("#ff0000") S.s("text")
-p.var("score")                   # primitive variabile [12, name, id]
-p.listref("inv")                 # per fields LIST
+p.var("score")                   # variable primitive [12, name, id]
+p.listref("inv")                 # for fields LIST
 ```
 
 ### Broadcast
 
 ```python
 p.broadcast_receive("start")     # hat
-p.broadcast_send("start")        # oppure and_wait=True
+p.broadcast_send("start")        # or and_wait=True
 ```
 
-### Helper blocchi
+### Block helpers
 
 ```python
 S.when_flag()
@@ -49,7 +49,7 @@ S.when_key("space")
 S.start_as_clone()
 S.key_pressed("right arrow")
 S.mouse_down()
-S.touching("edge"|"mouse-pointer"|nome_sprite)
+S.touching("edge"|"mouse-pointer"|sprite_name)
 S.touching_color("#ff0000")
 S.random(1, 10)
 S.gt(a, b)  S.lt(a, b)  S.equals(a, b)
@@ -60,18 +60,18 @@ S.change_effect(effect, delta)
 S.blk(opcode, INPUT=..., fields={...})
 S.seq(block, block, ...)
 S.menu(opcode_menu, {FIELD: value})
-S.arg("HEIGHT")                  # argomento custom block
+S.arg("HEIGHT")                  # custom block argument
 ```
 
-## Target (stage o sprite)
+## Target (stage or sprite)
 
 ```python
 t.costume(data, name=None, rotation_center=(32,32)| (240,180), bitmap_resolution=1)
-# data = SVG str | PNG bytes | path file
-t.sound(data, name=None, rate=44100)   # WAV bytes o path
-t.variable("local", 0)                 # solo sprite
+# data = SVG str | PNG bytes | file path
+t.sound(data, name=None, rate=44100)   # WAV bytes or path
+t.variable("local", 0)                 # sprite only
 t.list("local_list", [])
-t.script(hat, *blocks)                 # primo blocco DEVE essere hat
+t.script(hat, *blocks)                 # first block MUST be a hat
 t.custom_block("jump %n", [("HEIGHT", 10)], returns=False, warp=True)
 t.call(cb, HEIGHT=S.v(20))
 ```
@@ -80,17 +80,17 @@ t.call(cb, HEIGHT=S.v(20))
 
 ```python
 jump = sp.custom_block("jump %n", [("HEIGHT", 10)], warp=True)
-sp.script(jump.hat,   # o jump.definition a seconda versione — usa jump.hat
+sp.script(jump.hat,   # or jump.definition depending on version — use jump.hat
     S.blk("motion_changeyby", DY=S.arg("HEIGHT")),
 )
 sp.call(jump, HEIGHT=S.v(12))
 ```
 
-`returns=True` solo TurboWarp (+ estensione `procedures_enable_return`).
+`returns=True` only on TurboWarp (+ `procedures_enable_return` extension).
 
 ## assets (A.)
 
-**Forme (SVG 64×64, rotation_center tipico 32,32):**  
+**Shapes (SVG 64×64, typical rotation_center 32,32):**  
 `A.circle` `square` `triangle` `star` `heart` `ship` `rocket` `enemy` `character` `coin` `platform` `ball` `bullet`
 
 **Backdrop 480×360 (center 240,180):**  
@@ -102,19 +102,19 @@ sp.call(jump, HEIGHT=S.v(12))
 
 ## Runtime
 
-| Target | Quando |
-|--------|--------|
-| Vanilla | default; solo core + pen/music |
-| TurboWarp | `control_while`, return, stage grande, warp aggressivo, gallery |
-| PenguinMod | estensioni `pm_*` / `jg_*` |
+| Target | When |
+|--------|------|
+| Vanilla | default; core + pen/music only |
+| TurboWarp | `control_while`, return, large stage, aggressive warp, gallery |
+| PenguinMod | `pm_*` / `jg_*` extensions |
 
-Regola: resta vanilla se non ti serve altro. Dichiara le estensioni con `p.use_extension("id")`.
+Rule: stay vanilla unless you need something else. Declare extensions with `p.use_extension("id")`.
 
-## Errori tipici
+## Typical errors
 
-- script senza hat → BuilderError
-- sprite senza costume → BuilderError
-- cap block con blocchi sotto → BuilderError
-- stesso Block riusato in due input → crea due copie
-- opcode `events_*` / `operators_*` (plurale) → sbagliato; usa singolare
-- variabile: FIELD nei `data_*`, `p.var()` negli altri input
+- script without hat → BuilderError
+- sprite without costume → BuilderError
+- cap block with blocks underneath → BuilderError
+- same Block reused in two inputs → create two copies
+- opcode `events_*` / `operators_*` (plural) → wrong; use singular
+- variable: FIELD in `data_*`, `p.var()` in other inputs
