@@ -1,39 +1,39 @@
 ---
 name: scratch-game-dev
-description: Genera giochi Scratch (.sb3) completi via codice (project.json + asset SVG/WAV). Usa per "fai un gioco Scratch", "crea .sb3", platformer/shooter, reverse engineering di .sb3 esistenti. TurboWarp e PenguinMod supportati.
+description: Generate complete Scratch games (.sb3) via code (project.json + SVG/WAV assets). Use for "make a Scratch game", "create .sb3", platformer/shooter, reverse engineering of existing .sb3 files. TurboWarp and PenguinMod supported.
 ---
 
 # Scratch Game Dev
 
-Un `.sb3` è uno ZIP: `project.json` + asset (nome = md5). Questa skill genera tutto via codice, valida e impacchetta. Nessun editor.
+A `.sb3` file is just a ZIP: `project.json` + assets (named by their md5). This skill generates everything via code, then validates and packages it. No editor required.
 
-Stack: scratch-vm (formato), TurboWarp (packager + ext), PenguinMod (ext game).
+Stack: scratch-vm (format), TurboWarp (packager + extensions), PenguinMod (game extensions).
 
-## Setup path (obbligatorio)
+## Path setup (required)
 
 ```python
 import os, sys
-# SKILL_DIR = directory che contiene questa skill (dove sta SKILL.md)
+# SKILL_DIR = directory that contains this skill (where SKILL.md lives)
 SKILL_DIR = os.environ.get("SCRATCH_SKILL") or os.path.dirname(os.path.abspath(__file__))
-# se sei dentro examples/... usa: os.path.join(os.path.dirname(__file__), "..", "..")
+# if you are inside examples/... use: os.path.join(os.path.dirname(__file__), "..", "..")
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 import sb3_builder as S
 import assets as A
 ```
 
-Per i comandi shell: `SCRIPTS=$SKILL_DIR/scripts` (o path relativo alla skill clonato).
+For shell commands: `SCRIPTS=$SKILL_DIR/scripts` (or relative path to the cloned skill).
 
-## Percorso di lavoro (ordine obbligatorio)
+## Workflow (mandatory order)
 
-1. **Design breve** (max 10 righe): genere, scene (menu/game/win), 3-8 sprite, meccaniche, win/lose. Se l'utente è vago, scegli tu e vai.
+1. **Short design** (max 10 lines): genre, scenes (menu/game/win), 3-8 sprites, mechanics, win/lose conditions. If the user is vague, choose yourself and proceed.
 
 2. **Runtime**
-   - Vanilla (default) → massima compatibilità (scratch.mit.edu)
-   - TurboWarp → while, return, stage grande, gallery
-   - PenguinMod → estensioni 3D/pathfinding/tween
-   Regola: resta vanilla se non serve altro.
+   - Vanilla (default) → maximum compatibility (scratch.mit.edu)
+   - TurboWarp → while, return, large stage, gallery
+   - PenguinMod → 3D/pathfinding/tween extensions
+   Rule: stay vanilla unless something else is needed.
 
-3. **Scrivi `build_game.py`** (non inventare il formato a mano):
+3. **Write `build_game.py`** (do not invent the format by hand):
 
 ```python
 p = S.Project()
@@ -60,44 +60,44 @@ player.script(
 p.build("game.sb3")
 ```
 
-**Lessico minimo**
-- Blocco: `S.blk(opcode, INPUT=..., fields={...})`
-- Valori: `S.v(10)`, `S.s("ciao")`, `S.angle(90)`, `S.color("#ff0000")`
+**Minimal lexicon**
+- Block: `S.blk(opcode, INPUT=..., fields={...})`
+- Values: `S.v(10)`, `S.s("hello")`, `S.angle(90)`, `S.color("#ff0000")`
 - Substack: `SUBSTACK=S.seq(...)`, else: `SUBSTACK2=...`
-- Helper: `S.key_pressed`, `S.when_key`, `S.touching`, `S.random`, `S.gt/lt/equals`, `S.stop`
-- Custom block: `jump = sprite.custom_block("jump %n", [("HEIGHT", 10)])` poi `sprite.call(jump, HEIGHT=S.v(20))`
-- Asset: `A.circle/square/.../ship/coin/platform/...`, `A.backdrop(...)`, `A.sfx_jump/coin/hit/...`, `A.tone(...)`
-- Costume sprite 64×64 `rotation_center=(32,32)`; backdrop 480×360 `(240,180)`
-- Stage DEVE avere almeno 1 costume prima di `p.build()`
+- Helpers: `S.key_pressed`, `S.when_key`, `S.touching`, `S.random`, `S.gt/lt/equals`, `S.stop`
+- Custom block: `jump = sprite.custom_block("jump %n", [("HEIGHT", 10)])` then `sprite.call(jump, HEIGHT=S.v(20))`
+- Assets: `A.circle/square/.../ship/coin/platform/...`, `A.backdrop(...)`, `A.sfx_jump/coin/hit/...`, `A.tone(...)`
+- Sprite costume 64×64 `rotation_center=(32,32)`; backdrop 480×360 `(240,180)`
+- Stage MUST have at least 1 costume before `p.build()`
 
-Regole hard: script sempre con hat; cloni → `control_delete_this_clone`; repeat/forever non vuoti; opcode core al singolare (`event_*`, `operator_*`).
+Hard rules: scripts always start with a hat; clones → `control_delete_this_clone`; repeat/forever must not be empty; core opcodes in singular form (`event_*`, `operator_*`).
 
-4. **Valida**
+4. **Validate**
 ```bash
 python3 build_game.py
 python3 $SCRIPTS/validate_sb3.py game.sb3
 ```
-Fixa ogni ERROR (warn non bloccanti). Catalogo firme: `references/opcode-catalog.md` (aprilo solo se ti serve una firma).
+Fix every ERROR (warnings are non-blocking). Opcode signature catalog: `references/opcode-catalog.md` (open only if you need a signature).
 
-5. **HTML giocabile** (opzionale, solo se richiesto)
+5. **Playable HTML** (optional, only if requested)
 ```bash
-# una tantum:
+# one-time setup:
 cd $SCRIPTS && npm install --omit=dev --no-fund --no-audit
 node $SCRIPTS/package_html.js game.sb3 game.html
 ```
-Opzioni: `--vanilla`, `--fps 60`, `--clones 300`, `--stage 960x720`.
+Options: `--vanilla`, `--fps 60`, `--clones 300`, `--stage 960x720`.
 
-6. **Consegna**: `game.sb3` + (se fatto) `game.html` + comandi/meccaniche.
+6. **Deliver**: `game.sb3` + (if created) `game.html` + commands/mechanics.
 
-Esempi (parti dal più piccolo):
-- `examples/hello/build_game.py` — minimo assoluto
+Examples (start from the smallest):
+- `examples/hello/build_game.py` — absolute minimum
 - `examples/pen_sandbox/build_game.py` — pen + mouse
-- `examples/mini_platformer/build_game.py` — gravità + jump
-- `examples/coin_dash/build_game.py` — arcade completo (stile di riferimento)
+- `examples/mini_platformer/build_game.py` — gravity + jump
+- `examples/coin_dash/build_game.py` — full arcade (reference style)
 
 Smoke test: `python3 scripts/smoke_test.py`
 
-## Reverse engineering .sb3 (non leggere mai project.json a mano)
+## Reverse engineering .sb3 (never read project.json by hand)
 
 ```bash
 S=$SCRIPTS
@@ -113,29 +113,29 @@ python3 $S/sb3_inspect.py import game.sb3 Enemy -o enemy.py --extract-assets
 python3 $S/sb3_inspect.py explain game.sb3
 ```
 
-Ordine economico: `info` → `tree` → `flow` → `show` solo sugli script necessari.
+Economical order: `info` → `tree` → `flow` → `show` only on the needed scripts.
 
-## References (carica SOLO quello che ti serve)
+## References (load ONLY what you need)
 
-| Bisogno | File |
-|---------|------|
-| API pubblica builder/assets | `references/api.md` |
-| Firme blocchi core | `references/opcode-catalog.md` |
-| Pattern di gioco (platformer, cloni, menu…) | `references/game-recipes.md` |
-| Estensioni TW/PM | `references/extensions.md` |
-| Formato sb3 interno | `references/sb3-format.md` |
-| Come leggere output di inspect | `references/reverse-engineering.md` |
+| Need | File |
+|------|------|
+| Public builder/assets API | `references/api.md` |
+| Core block signatures | `references/opcode-catalog.md` |
+| Game patterns (platformer, clones, menu…) | `references/game-recipes.md` |
+| TW/PM extensions | `references/extensions.md` |
+| Internal sb3 format | `references/sb3-format.md` |
+| How to read inspect output | `references/reverse-engineering.md` |
 
-Non caricare i reference interi. Apri la sezione rilevante.
+Do not load entire reference files. Open only the relevant section.
 
-## Errori tipici (memorizza)
+## Typical errors (memorize)
 
-1. Sprite senza costume → BuilderError
-2. Script senza hat → BuilderError
-3. Cap block (`control_stop`, `delete_this_clone`) con blocchi sotto
-4. Stesso Block object riusato in due input (crea copie)
-5. Prefissi plurali `events_*` / `operators_*` → Unknown extension
-6. FIELD vs menu shadow (vedi catalogo)
-7. Variabile: FIELD nei `data_*`, primitive `p.var()` altrove
-8. Rotazione: default "all around" → per platformer usa `rotationStyle="left-right"` o `"don't rotate"`
-9. Estensioni: dichiara con `p.use_extension("id")` se serve
+1. Sprite without costume → BuilderError
+2. Script without hat → BuilderError
+3. Cap block (`control_stop`, `delete_this_clone`) with blocks underneath
+4. Same Block object reused in two inputs (create copies)
+5. Plural prefixes `events_*` / `operators_*` → Unknown extension
+6. FIELD vs menu shadow (see catalog)
+7. Variable: FIELD in `data_*`, primitive `p.var()` elsewhere
+8. Rotation: default "all around" → for platformers use `rotationStyle="left-right"` or `"don't rotate"`
+9. Extensions: declare with `p.use_extension("id")` when needed
